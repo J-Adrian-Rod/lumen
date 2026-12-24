@@ -1,5 +1,14 @@
 """LUMEN — Intelligent Projection Mapping Using Computer Vision."""
 
+from .animation import (
+    cozy_hearth_frame,
+    enchanted_forest_frame,
+    night_sky_frame,
+    render_animation,
+    render_portfolio_reel,
+    render_scene_frame,
+    sort_rooms_reading_order,
+)
 from .detection import batch, count_features, detect
 from .evaluation import (
     evaluate_margins,
@@ -42,7 +51,7 @@ from .visualization import (
     show,
 )
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 
 __all__ = [
     "CAPTURE_CHECKLIST_CSV",
@@ -54,10 +63,12 @@ __all__ = [
     "compute_warmth_map",
     "configure_matplotlib",
     "count_features",
+    "cozy_hearth_frame",
     "design",
     "detect",
     "detect_physical",
     "detect_recessed_window_panes",
+    "enchanted_forest_frame",
     "erode_mask",
     "evaluate_alignment",
     "evaluate_contrast_sweep",
@@ -68,6 +79,7 @@ __all__ = [
     "iou",
     "measure_projection",
     "night_sky",
+    "night_sky_frame",
     "otsu",
     "plot_contrast_curve",
     "plot_histogram",
@@ -76,12 +88,16 @@ __all__ = [
     "project",
     "project_physical",
     "read",
+    "render_animation",
     "render_cutout_svg",
+    "render_portfolio_reel",
+    "render_scene_frame",
     "run_synthetic_benchmarks",
     "scale_contrast",
     "score_view_alignment",
     "segment_interior_rooms",
     "select_optimal_margin",
     "show",
+    "sort_rooms_reading_order",
     "transform_points",
 ]

@@ -9,6 +9,7 @@ import zipfile
 
 import cv2 as cv
 
+from .animation import render_animation
 from .detection import IMAGE_EXTENSIONS, batch
 from .evaluation import run_synthetic_benchmarks
 from .geometry import align
@@ -99,6 +100,32 @@ def build_parser() -> argparse.ArgumentParser:
         default=Path("outputs/physical"),
         help="Output directory for overlays, projector masks, composites, and metadata JSON",
     )
+
+    anim = subparsers.add_parser(
+        "animate",
+        help="Render a seamlessly looping Phase 6 procedural projection MP4 and/or GIF",
+    )
+    anim.add_argument("input", type=Path, help="Input JPEG, PNG, or HEIC photo of a physical structure")
+    anim.add_argument("--mode", choices=("exterior", "interior"), default="exterior")
+    anim.add_argument("--target", choices=("surface", "rooms"), default="surface")
+    anim.add_argument("--theme", choices=("aurora", "hearth", "forest"), default="aurora")
+    anim.add_argument(
+        "--per-room",
+        action="store_true",
+        help="Assign distinct procedural themes (aurora, hearth, forest) to detected interior rooms",
+    )
+    anim.add_argument(
+        "--output-mode",
+        choices=("composite", "projector", "side_by_side"),
+        default="composite",
+        help="Render dark-room composite, zero-spill HDMI projector video, or side-by-side comparison",
+    )
+    anim.add_argument("--frames", type=int, default=48, help="Frames per seamless loop (default: 48)")
+    anim.add_argument("--fps", type=int, default=16, help="Playback frames per second (default: 16)")
+    anim.add_argument("--margin", type=int, default=3, help="Safety margin erosion in pixels (default: 3)")
+    anim.add_argument("--max-dim", type=int, default=800, help="Maximum video dimension in pixels (default: 800)")
+    anim.add_argument("--mp4", type=Path, default=None, help="Output MP4 file path")
+    anim.add_argument("--gif", type=Path, default=None, help="Output animated GIF file path")
 
     kit = subparsers.add_parser(
         "export-kit",
@@ -217,6 +244,29 @@ def main(argv: list[str] | None = None) -> int:
                 f"{path.name}: mode={args.mode} wall={det['wall_coverage_pct']:.1f}% "
                 f"openings={len(det['features'])} rooms={len(det['rooms'])}"
             )
+        return 0
+
+    if args.command == "animate":
+        if args.mp4 is None and args.gif is None:
+            args.mp4 = Path("outputs/animations") / f"{args.input.stem}_{args.output_mode}.mp4"
+        img = read(args.input, max_dim=args.max_dim)
+        res = render_animation(
+            img,
+            mode=args.mode,
+            target=args.target,
+            theme=args.theme,
+            per_room=args.per_room,
+            output_mode=args.output_mode,
+            n_frames=args.frames,
+            fps=args.fps,
+            margin=args.margin,
+            output_mp4=args.mp4,
+            output_gif=args.gif,
+        )
+        print(
+            f"Rendered {res['n_frames']} frames @ {res['fps']} fps "
+            f"(per_room={res['used_per_room']}) -> mp4={args.mp4} gif={args.gif}"
+        )
         return 0
 
     if args.command == "export-kit":

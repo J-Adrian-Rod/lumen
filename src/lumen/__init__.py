@@ -1,0 +1,75 @@
+"""LUMEN — Intelligent Projection Mapping Using Computer Vision."""
+
+from .detection import batch, count_features, detect
+from .evaluation import (
+    evaluate_margins,
+    measure_projection,
+    run_synthetic_benchmarks,
+    select_optimal_margin,
+)
+from .geometry import align, evaluate_alignment, score_view_alignment, transform_points
+from .rendering import erode_mask, night_sky, project
+from .segmentation import (
+    evaluate_contrast_sweep,
+    evaluate_views_thresholding,
+    fixed_mask,
+    iou,
+    otsu,
+    preprocess,
+    read,
+    scale_contrast,
+)
+from .templates import (
+    CAPTURE_CHECKLIST_CSV,
+    EXPECTED_OPENINGS,
+    SYNTHETIC_VIEWS,
+    design,
+    generate_synthetic_dataset,
+    render_cutout_svg,
+)
+from .visualization import (
+    configure_matplotlib,
+    plot_contrast_curve,
+    plot_histogram,
+    plot_margin_curves,
+    show,
+)
+
+__version__ = "0.4.0"
+
+__all__ = [
+    "CAPTURE_CHECKLIST_CSV",
+    "EXPECTED_OPENINGS",
+    "SYNTHETIC_VIEWS",
+    "__version__",
+    "align",
+    "batch",
+    "configure_matplotlib",
+    "count_features",
+    "design",
+    "detect",
+    "erode_mask",
+    "evaluate_alignment",
+    "evaluate_contrast_sweep",
+    "evaluate_margins",
+    "evaluate_views_thresholding",
+    "fixed_mask",
+    "generate_synthetic_dataset",
+    "iou",
+    "measure_projection",
+    "night_sky",
+    "otsu",
+    "plot_contrast_curve",
+    "plot_histogram",
+    "plot_margin_curves",
+    "preprocess",
+    "project",
+    "read",
+    "render_cutout_svg",
+    "run_synthetic_benchmarks",
+    "scale_contrast",
+    "score_view_alignment",
+    "select_optimal_margin",
+    "show",
+    "transform_points",
+]

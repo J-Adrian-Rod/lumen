@@ -1,0 +1,25 @@
+# Python & virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# Notebooks checkpoints
+.ipynb_checkpoints/
+
+# Generated workspaces, local run outputs, and private raw photos
+outputs/
+samples/
+reference/
+photos/
+holdout/
+*.zip
+*.mp4
+*.mov
+*.avi
+*.mkv
+lumen_*/

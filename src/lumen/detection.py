@@ -18,7 +18,7 @@ import numpy as np
 
 from .segmentation import preprocess, read
 
-IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png"}
+IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".heic", ".heif"}
 
 
 def detect(image: np.ndarray, method: str = "otsu") -> dict[str, Any]:

@@ -11,10 +11,33 @@ import pandas as pd
 
 
 def read(path: Path | str, max_dim: int = 1200) -> np.ndarray:
-    """Read an image from disk and downscale if larger than ``max_dim``."""
-    image = cv.imread(str(path))
+    """Read an image from disk (JPEG, PNG, or HEIC/HEIF) and scale to ``max_dim``.
+
+    Automatically handles iPhone ``.HEIC``/``.HEIF`` images and EXIF orientation
+    metadata when ``pillow`` and ``pillow-heif`` are installed.
+    """
+    file_path = Path(path)
+    image = None
+    if file_path.suffix.lower() not in {".heic", ".heif"}:
+        image = cv.imread(str(file_path))
+
     if image is None:
-        raise ValueError(f"Cannot read {path}. Export as JPEG or PNG.")
+        try:
+            from PIL import Image, ImageOps
+
+            if file_path.suffix.lower() in {".heic", ".heif"}:
+                import pillow_heif
+
+                pillow_heif.register_heif_opener()
+
+            with Image.open(file_path) as pil_img:
+                rgb = np.asarray(ImageOps.exif_transpose(pil_img).convert("RGB"))
+            image = cv.cvtColor(rgb, cv.COLOR_RGB2BGR)
+        except Exception as exc:  # pragma: no cover - error path validated below
+            raise ValueError(
+                f"Cannot read {file_path}. Export as JPEG/PNG or install pillow-heif for HEIC."
+            ) from exc
+
     scale = min(1.0, max_dim / max(image.shape[:2]))
     return cv.resize(image, None, fx=scale, fy=scale, interpolation=cv.INTER_AREA)
 

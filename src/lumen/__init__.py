@@ -8,6 +8,13 @@ from .evaluation import (
     select_optimal_margin,
 )
 from .geometry import align, evaluate_alignment, score_view_alignment, transform_points
+from .physical import (
+    compute_warmth_map,
+    detect_physical,
+    detect_recessed_window_panes,
+    project_physical,
+    segment_interior_rooms,
+)
 from .rendering import erode_mask, night_sky, project
 from .segmentation import (
     evaluate_contrast_sweep,
@@ -35,7 +42,7 @@ from .visualization import (
     show,
 )
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 __all__ = [
     "CAPTURE_CHECKLIST_CSV",
@@ -44,10 +51,13 @@ __all__ = [
     "__version__",
     "align",
     "batch",
+    "compute_warmth_map",
     "configure_matplotlib",
     "count_features",
     "design",
     "detect",
+    "detect_physical",
+    "detect_recessed_window_panes",
     "erode_mask",
     "evaluate_alignment",
     "evaluate_contrast_sweep",
@@ -64,11 +74,13 @@ __all__ = [
     "plot_margin_curves",
     "preprocess",
     "project",
+    "project_physical",
     "read",
     "render_cutout_svg",
     "run_synthetic_benchmarks",
     "scale_contrast",
     "score_view_alignment",
+    "segment_interior_rooms",
     "select_optimal_margin",
     "show",
     "transform_points",

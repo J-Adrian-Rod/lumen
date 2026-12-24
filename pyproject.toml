@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lumen"
-version = "0.4.0"
+version = "0.5.0"
 description = "LUMEN — Intelligent Projection Mapping Using Computer Vision"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -13,6 +13,8 @@ dependencies = [
     "pandas",
     "matplotlib",
     "opencv-python-headless",
+    "pillow",
+    "pillow-heif",
 ]
 
 [project.optional-dependencies]

@@ -1,0 +1,5 @@
+Photo,Model,Mode,Target,Phase4_Grayscale_Otsu,Phase5_Wall_Pct,Windows_Excluded,Doors_Excluded,Arches_Excluded,Interior_Rooms
+IMG_5578.HEIC,Wooden Castle — Exterior,exterior,surface,Failed (Center one bright facade with dark margins on every side),48.12,13,1,1,0
+IMG_5580.HEIC,Wooden Castle — Interior,interior,surface,Failed (Center one bright facade with dark margins on every side),48.84,18,1,0,2
+IMG_5581.HEIC,Wooden House — Interior (Rooms),interior,rooms,Failed (Center one bright facade with dark margins on every side),30.24,4,0,0,3
+IMG_5582.HEIC,Wooden House — Exterior,exterior,surface,Failed (Center one bright facade with dark margins on every side),38.14,0,0,0,0

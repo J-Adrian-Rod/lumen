@@ -3,15 +3,16 @@
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
-import tempfile
 import zipfile
 
 import cv2 as cv
 
-from .detection import batch
+from .detection import IMAGE_EXTENSIONS, batch
 from .evaluation import run_synthetic_benchmarks
 from .geometry import align
+from .physical import detect_physical, project_physical
 from .rendering import night_sky, project
 from .segmentation import read
 from .templates import CAPTURE_CHECKLIST_CSV, render_cutout_svg
@@ -42,9 +43,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     run_batch = subparsers.add_parser(
         "batch",
-        help="Run facade detection and optional homography alignment on a folder of photos",
+        help="Run baseline facade detection and optional homography alignment on a folder of photos",
     )
-    run_batch.add_argument("folder", type=Path, help="Folder containing JPEG or PNG photos")
+    run_batch.add_argument("folder", type=Path, help="Folder containing JPEG, PNG, or HEIC photos")
     run_batch.add_argument(
         "--method",
         choices=("otsu", "fixed"),
@@ -67,6 +68,36 @@ def build_parser() -> argparse.ArgumentParser:
         type=int,
         default=1,
         help="Safety margin in pixels for perspective-corrected projection (default: 1)",
+    )
+
+    phys = subparsers.add_parser(
+        "physical",
+        help="Run Phase 5 chromatic + GrabCut detector and projection renderer on physical model photos",
+    )
+    phys.add_argument("input", type=Path, help="Single image file or folder of JPEG/PNG/HEIC photos")
+    phys.add_argument(
+        "--mode",
+        choices=("exterior", "interior"),
+        default="exterior",
+        help="Structure view mode: exterior facade or cutaway interior (default: exterior)",
+    )
+    phys.add_argument(
+        "--target",
+        choices=("surface", "rooms"),
+        default="surface",
+        help="Project onto full wall surface or detected interior room back-walls (default: surface)",
+    )
+    phys.add_argument(
+        "--margin",
+        type=int,
+        default=3,
+        help="Inward erosion safety margin in pixels (default: 3)",
+    )
+    phys.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path("outputs/physical"),
+        help="Output directory for overlays, projector masks, composites, and metadata JSON",
     )
 
     kit = subparsers.add_parser(
@@ -136,7 +167,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.align:
             art = night_sky()
             for path in sorted(args.folder.iterdir()):
-                if path.suffix.lower() not in {".jpg", ".jpeg", ".png"}:
+                if path.suffix.lower() not in IMAGE_EXTENSIONS:
                     continue
                 model = path.name[0].upper()
                 if model not in ("A", "B"):
@@ -147,6 +178,45 @@ def main(argv: list[str] | None = None) -> int:
                     cv.imwrite(str(out / f"{path.name}_front_rectified.png"), front)
                 except (ValueError, cv.error) as exc:
                     print(f"{path.name} alignment skipped: {exc}")
+        return 0
+
+    if args.command == "physical":
+        out = args.output_dir
+        out.mkdir(parents=True, exist_ok=True)
+        if args.input.is_dir():
+            paths = sorted(p for p in args.input.iterdir() if p.suffix.lower() in IMAGE_EXTENSIONS)
+        else:
+            paths = [args.input]
+        if not paths:
+            raise FileNotFoundError(f"No JPEG/PNG/HEIC images found at {args.input}")
+
+        art = night_sky(seed=7)
+        for path in paths:
+            img = read(path)
+            det = detect_physical(img, mode=args.mode)
+            rendered = project_physical(
+                img, art=art, detection=det, mode=args.mode, margin=args.margin, target=args.target
+            )
+            stem = path.stem
+            cv.imwrite(str(out / f"{stem}_overlay.png"), det["overlay"])
+            cv.imwrite(str(out / f"{stem}_mask.png"), rendered["mask"])
+            cv.imwrite(str(out / f"{stem}_projector.png"), rendered["projector_frame"])
+            cv.imwrite(str(out / f"{stem}_composite.png"), rendered["composite"])
+            meta = {
+                "file": path.name,
+                "mode": args.mode,
+                "target": args.target,
+                "bg_ab": det["bg_ab"],
+                "warmth_otsu": det["warmth_otsu"],
+                "wall_coverage_pct": det["wall_coverage_pct"],
+                "room_count": len(det["rooms"]),
+                "features": det["features"],
+            }
+            (out / f"{stem}.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+            print(
+                f"{path.name}: mode={args.mode} wall={det['wall_coverage_pct']:.1f}% "
+                f"openings={len(det['features'])} rooms={len(det['rooms'])}"
+            )
         return 0
 
     if args.command == "export-kit":
